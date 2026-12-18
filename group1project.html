@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HTU Student Record Management — Index & Programme Validation</title>
+
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Load Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Custom Tailwind Theme Configuration for HTU Brand Colors -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            htu: {
+              navy: '#0B2545',
+              navyLight: '#133C6C',
+              gold: '#D99B26',
+              goldLight: '#F4B942',
+              cream: '#F8FAFC',
+            },
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col antialiased">
+
+  <!-- ===================================================================== -->
+  <!-- TOP INSTITUTIONAL HEADER                                              -->
+  <!-- ===================================================================== -->
+  <header class="bg-htu-navy text-white shadow-lg border-b-4 border-htu-gold">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Inline SVG Academic Crest Icon -->
+        <div class="w-12 h-12 rounded-xl bg-htu-gold/20 border border-htu-gold/50 flex items-center justify-center shrink-0">
+          <svg class="w-7 h-7 text-htu-goldLight" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422A12.083 12.083 0 0112 21.5a12.083 12.083 0 01-6.16-10.922L12 14z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 9v6" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">Ho Technical University (HTU)</h1>
+          <p class="text-xs sm:text-sm text-slate-300">Student Record Management System &bull; Group Module #7</p>
+        </div>
+      </div>
+      <div class="inline-flex items-center gap-2 self-start sm:self-auto bg-htu-navyLight border border-white/15 px-3 py-1.5 rounded-full text-xs font-medium text-amber-200">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span>Borborli Victor &mdash; Validation Module</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT CONTAINER                                                -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+    <!-- Status / Toast Notification Banner (Replaces native alert()) -->
+    <div id="notificationBanner" class="hidden rounded-xl border px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 transition-all shadow-sm" role="status" aria-live="polite">
+      <div class="flex items-center gap-2.5">
+        <span id="notificationIcon" class="shrink-0"></span>
+        <span id="notificationText"></span>
+      </div>
+      <button type="button" id="closeNotificationBtn" class="text-current opacity-70 hover:opacity-100 p-1 rounded-lg" aria-label="Dismiss notification">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- STUDENT VALIDATION FORM CARD                                        -->
+    <!-- =================================================================== -->
+    <section class="bg-white rounded-2xl shadow-md border border-slate-200/80 overflow-hidden">
+      <!-- Card Header -->
+      <div class="px-6 py-5 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-bold text-htu-navy">Index Number &amp; Programme Validation</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Verify HTU index numbers, auto-complete <code class="bg-slate-200/70 text-htu-navy px-1.5 py-0.5 rounded font-mono text-xs">@htu.edu.gh</code> emails, and select matching programmes.
+          </p>
+        </div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-htu-gold bg-amber-50 border border-amber-200 px-3 py-1 rounded-full self-start sm:self-auto">
+          Live Validation
+        </span>
+      </div>
+
+      <!-- Form Body -->
+      <form id="htuStudentForm" novalidate class="p-6 space-y-6">
+
+        <!-- ROW 1: HTU Index Number & Quick Demo Buttons -->
+        <div class="space-y-2">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <label for="indexNumber" class="block text-sm font-semibold text-slate-700">
+              HTU Index Number <span class="text-red-500">*</span>
+            </label>
+            <!-- Quick-fill Sample Buttons for Demoing -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-medium text-slate-400 uppercase tracking-wide mr-1">Demo:</span>
+              <button type="button" data-sample="0325080364" class="sample-btn text-xs font-mono bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg transition cursor-pointer">
+                0325080364
+              </button>
+              <button type="button" data-sample="01223456F" class="sample-btn text-xs font-mono bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-2.5 py-1 rounded-lg transition cursor-pointer">
+                01223456F
+              </button>
+              <button type="button" data-sample="12345" class="sample-btn text-xs font-mono bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-1 rounded-lg transition cursor-pointer">
+                12345 (Invalid)
+              </button>
+            </div>
+          </div>
+
+          <div class="relative">
+            <input
+              type="text"
+              id="indexNumber"
+              name="indexNumber"
+              maxlength="10"
+              autocomplete="off"
+              placeholder="e.g. 0325080364 or 01223456F"
+              class="w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-3 pr-11 text-sm sm:text-base font-mono tracking-wider text-slate-900 placeholder:font-sans placeholder:tracking-normal placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-htu-navy/10 focus:border-htu-navy transition"
+            />
+            <!-- Status Icon Inside Input -->
+            <span id="indexStatusIcon" class="absolute inset-y-0 right-3.5 flex items-center pointer-events-none"></span>
+          </div>
+
+          <!-- Real-Time Validation Feedback Message -->
+          <div id="indexFeedback" class="flex items-center gap-1.5 text-xs text-slate-500 min-h-[1.25rem]">
+            <span>Accepted formats: <strong class="font-mono text-slate-700">10 digits</strong> (e.g. 0325080364) or <strong class="font-mono text-slate-700">8 digits + 1 letter</strong> (e.g. 01223456F).</span>
+          </div>
+        </div>
+
+        <!-- ROW 2: Institutional Email (@htu.edu.gh Auto-Completion) -->
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="htuEmail" class="block text-sm font-semibold text-slate-700">
+              HTU Institutional Email <span class="text-red-500">*</span>
+            </label>
+            <!-- Auto-Completion Badge -->
+            <div class="flex items-center gap-2">
+              <span id="autoCompleteBadge" class="inline-flex items-center gap-1 text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full">
+                <svg class="w-3 h-3 text-htu-gold" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd" />
+                </svg>
+                <span id="autoCompleteBadgeText">Auto-completed with @htu.edu.gh</span>
+              </span>
+              <label class="inline-flex items-center gap-1.5 text-xs text-slate-500 cursor-pointer select-none">
+                <input type="checkbox" id="syncEmailToggle" checked class="rounded border-slate-300 text-htu-navy focus:ring-htu-navy" />
+                <span>Sync with Index</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="relative">
+            <input
+              type="email"
+              id="htuEmail"
+              name="htuEmail"
+              autocomplete="off"
+              placeholder="Type index number or username prefix (e.g. v.borborli)"
+              class="w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-3 pr-11 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-htu-navy/10 focus:border-htu-navy transition"
+            />
+            <span id="emailStatusIcon" class="absolute inset-y-0 right-3.5 flex items-center pointer-events-none"></span>
+          </div>
+
+          <div id="emailFeedback" class="text-xs text-slate-500 min-h-[1.25rem]">
+            Automatically fills from a valid Index Number, or type a username prefix and leave the field to append <strong class="font-mono text-slate-700">@htu.edu.gh</strong>.
+          </div>
+        </div>
+
+        <!-- ROW 3: Dependent HTU Faculty & Programme Dropdowns -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Faculty Dropdown -->
+          <div class="space-y-2">
+            <label for="facultySelect" class="block text-sm font-semibold text-slate-700">
+              Faculty / School <span class="text-red-500">*</span>
+            </label>
+            <select
+              id="facultySelect"
+              name="faculty"
+              class="w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-3 text-sm sm:text-base text-slate-900 focus:outline-none focus:ring-4 focus:ring-htu-navy/10 focus:border-htu-navy transition cursor-pointer"
+            >
+              <option value="">-- Select HTU Faculty / School --</option>
+            </select>
+            <p id="facultyFeedback" class="text-xs text-slate-500 min-h-[1.25rem]">
+              Choose a faculty to load its accredited programmes.
+            </p>
+          </div>
+
+          <!-- Programme Dropdown (Dependent on Faculty) -->
+          <div class="space-y-2">
+            <label for="programmeSelect" class="block text-sm font-semibold text-slate-700">
+              Programme of Study <span class="text-red-500">*</span>
+            </label>
+            <select
+              id="programmeSelect"
+              name="programme"
+              disabled
+              class="w-full rounded-xl border-2 border-slate-200 bg-slate-100 px-4 py-3 text-sm sm:text-base text-slate-500 disabled:cursor-not-allowed focus:outline-none focus:ring-4 focus:ring-htu-navy/10 focus:border-htu-navy transition"
+            >
+              <option value="">-- Select a Faculty First --</option>
+            </select>
+            <p id="programmeFeedback" class="text-xs text-slate-500 min-h-[1.25rem]">
+              Disabled until a faculty or school is selected.
+            </p>
+          </div>
+        </div>
+
+        <!-- Form Action Buttons -->
+        <div class="pt-4 border-t border-slate-200 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3">
+          <button
+            type="button"
+            id="resetBtn"
+            class="w-full sm:w-auto px-5 py-3 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50 active:scale-[0.99] transition cursor-pointer"
+          >
+            Reset Form
+          </button>
+          <button
+            type="submit"
+            id="saveRecordBtn"
+            class="w-full sm:w-auto px-6 py-3 rounded-xl bg-htu-navy text-white text-sm font-semibold shadow-md hover:bg-htu-navyLight focus:ring-4 focus:ring-htu-gold/40 active:scale-[0.99] transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-htu-goldLight" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            Validate &amp; Save Record
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SAVED STUDENT RECORDS PREVIEW TABLE                                 -->
+    <!-- =================================================================== -->
+    <section class="bg-white rounded-2xl shadow-md border border-slate-200/80 overflow-hidden">
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <h3 class="text-base font-bold text-htu-navy">Validated Records Preview</h3>
+          <span id="recordCountBadge" class="inline-flex items-center justify-center min-w-[1.5rem] h-6 px-2 rounded-full bg-htu-navy text-white text-xs font-bold">0</span>
+        </div>
+        <button type="button" id="clearRecordsBtn" class="hidden text-xs font-medium text-rose-600 hover:text-rose-700 hover:underline cursor-pointer">
+          Clear All Records
+        </button>
+      </div>
+
+      <!-- Responsive Table Wrapper -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-100/80 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+              <th class="px-5 py-3 font-semibold">#</th>
+              <th class="px-5 py-3 font-semibold">Index Number</th>
+              <th class="px-5 py-3 font-semibold">Format</th>
+              <th class="px-5 py-3 font-semibold">HTU Email</th>
+              <th class="px-5 py-3 font-semibold">Faculty</th>
+              <th class="px-5 py-3 font-semibold">Programme</th>
+              <th class="px-5 py-3 font-semibold text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="recordsTableBody" class="divide-y divide-slate-100 text-sm">
+            <!-- Empty state row shown by default -->
+            <tr id="emptyStateRow">
+              <td colspan="7" class="px-6 py-10 text-center text-slate-400">
+                <svg class="w-10 h-10 mx-auto mb-2 text-slate-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <p class="font-medium text-slate-500">No validated records saved yet.</p>
+                <p class="text-xs mt-1">Use the demo buttons above or enter valid HTU details and click <strong>Validate &amp; Save Record</strong>.</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>&copy; 2026 Ho Technical University &bull; Student Record Management System</span>
+      <span>Module Author: <strong class="text-htu-navy">Borborli Victor</strong></span>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /**
+       * ===================================================================
+       * 1. CONSTANTS & HTU DATA MODEL
+       * ===================================================================
+       */
+      const HTU_DOMAIN = '@htu.edu.gh';
+
+      // Master Regex: matches either 10 digits OR 8 digits followed by 1 letter
+      const HTU_INDEX_REGEX = /^(?:\d{10}|\d{8}[A-Za-z])$/;
+      const TEN_DIGIT_REGEX = /^\d{10}$/;
+      const EIGHT_DIGIT_LETTER_REGEX = /^\d{8}[A-Za-z]$/;
+
+      // HTU Institutional Email Regex: non-empty prefix ending strictly with @htu.edu.gh
+      const HTU_EMAIL_REGEX = /^[a-zA-Z0-9._-]+@htu\.edu\.gh$/i;
+
+      // Accredited HTU Faculties and their dependent Programmes
+      const HTU_FACULTIES = {
+        FAST: {
+          name: 'Faculty of Applied Sciences and Technology (FAST)',
+          programmes: [
+            'BTech Computer Science',
+            'BTech Information and Communication Technology',
+            'BTech Hospitality and Tourism Management',
+            'HND Computer Science',
+            'HND Statistics',
+          ],
+        },
+        FoE: {
+          name: 'Faculty of Engineering (FoE)',
+          programmes: [
+            'BTech Mechanical Engineering',
+            'BTech Electrical and Electronic Engineering',
+            'BTech Civil Engineering',
+            'HND Agricultural Engineering',
+          ],
+        },
+        FBNE: {
+          name: 'Faculty of Built and Natural Environment (FBNE)',
+          programmes: [
+            'BTech Building Technology',
+            'BTech Environmental Engineering',
+            'HND Architectural Technology',
+          ],
+        },
+        FAD: {
+          name: 'Faculty of Art and Design (FAD)',
+          programmes: [
+            'BTech Fashion Design and Textiles',
+            'BTech Industrial Art',
+          ],
+        },
+        HBS: {
+          name: 'HTU Business School (HBS)',
+          programmes: [
+            'BTech Accounting and Finance',
+            'BTech Marketing',
+            'BTech Procurement and Supply Chain Management',
+            'HND Accountancy',
+            'HND Secretaryship and Management Studies',
+          ],
+        },
+      };
+
+      // In-memory store for saved student records
+      let savedRecords = [];
+
+      /**
+       * ===================================================================
+       * 2. DOM ELEMENT REFERENCES
+       * ===================================================================
+       */
+      const form = document.getElementById('htuStudentForm');
+      const indexInput = document.getElementById('indexNumber');
+      const indexStatusIcon = document.getElementById('indexStatusIcon');
+      const indexFeedback = document.getElementById('indexFeedback');
+
+      const emailInput = document.getElementById('htuEmail');
+      const emailStatusIcon = document.getElementById('emailStatusIcon');
+      const emailFeedback = document.getElementById('emailFeedback');
+      const autoCompleteBadge = document.getElementById('autoCompleteBadge');
+      const autoCompleteBadgeText = document.getElementById('autoCompleteBadgeText');
+      const syncEmailToggle = document.getElementById('syncEmailToggle');
+
+      const facultySelect = document.getElementById('facultySelect');
+      const facultyFeedback = document.getElementById('facultyFeedback');
+      const programmeSelect = document.getElementById('programmeSelect');
+      const programmeFeedback = document.getElementById('programmeFeedback');
+
+      const resetBtn = document.getElementById('resetBtn');
+      const recordsTableBody = document.getElementById('recordsTableBody');
+      const recordCountBadge = document.getElementById('recordCountBadge');
+      const clearRecordsBtn = document.getElementById('clearRecordsBtn');
+
+      const notificationBanner = document.getElementById('notificationBanner');
+      const notificationIcon = document.getElementById('notificationIcon');
+      const notificationText = document.getElementById('notificationText');
+      const closeNotificationBtn = document.getElementById('closeNotificationBtn');
+
+      /**
+       * ===================================================================
+       * 3. INLINE SVG ICON HELPERS
+       * ===================================================================
+       */
+      const ICONS = {
+        check: '<svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>',
+        error: '<svg class="w-5 h-5 text-rose-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>',
+      };
+
+      /**
+       * Display a non-blocking notification banner (replaces native alert()).
+       * @param {'success'|'error'|'info'} type
+       * @param {string} message
+       */
+      function showNotification(type, message) {
+        notificationBanner.className = 'rounded-xl border px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 transition-all shadow-sm';
+        if (type === 'success') {
+          notificationBanner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+          notificationIcon.innerHTML = ICONS.check;
+        } else if (type === 'error') {
+          notificationBanner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+          notificationIcon.innerHTML = ICONS.error;
+        } else {
+          notificationBanner.classList.add('bg-blue-50', 'border-blue-200', 'text-blue-800');
+          notificationIcon.innerHTML = '<svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>';
+        }
+        notificationText.textContent = message;
+        notificationBanner.classList.remove('hidden');
+      }
+
+      function hideNotification() {
+        notificationBanner.classList.add('hidden');
+      }
+
+      /**
+       * ===================================================================
+       * 4. HTU INDEX NUMBER VALIDATION
+       * ===================================================================
+       */
+      function setFieldBorderState(inputEl, state) {
+        inputEl.classList.remove(
+          'border-slate-300',
+          'border-emerald-500',
+          'focus:border-emerald-500',
+          'focus:ring-emerald-500/15',
+          'border-rose-500',
+          'focus:border-rose-500',
+          'focus:ring-rose-500/15',
+          'focus:border-htu-navy',
+          'focus:ring-htu-navy/10'
+        );
+
+        if (state === 'valid') {
+          inputEl.classList.add('border-emerald-500', 'focus:border-emerald-500', 'focus:ring-emerald-500/15');
+        } else if (state === 'invalid') {
+          inputEl.classList.add('border-rose-500', 'focus:border-rose-500', 'focus:ring-rose-500/15');
+        } else {
+          inputEl.classList.add('border-slate-300', 'focus:border-htu-navy', 'focus:ring-htu-navy/10');
+        }
+      }
+
+      /**
+       * Validates the HTU Index Number and updates the UI in real time.
+       * @returns {{ valid: boolean, value: string, formatLabel: string }}
+       */
+      function validateIndexNumber(showEmptyError = false) {
+        // Strip spaces and auto-uppercase trailing letter
+        const raw = indexInput.value.replace(/\s+/g, '').toUpperCase();
+        if (indexInput.value !== raw) {
+          indexInput.value = raw;
+        }
+
+        if (!raw) {
+          indexStatusIcon.innerHTML = '';
+          if (showEmptyError) {
+            setFieldBorderState(indexInput, 'invalid');
+            indexFeedback.className = 'flex items-center gap-1.5 text-xs font-medium text-rose-600 min-h-[1.25rem]';
+            indexFeedback.textContent = 'HTU Index Number is required.';
+          } else {
+            setFieldBorderState(indexInput, 'default');
+            indexFeedback.className = 'flex items-center gap-1.5 text-xs text-slate-500 min-h-[1.25rem]';
+            indexFeedback.innerHTML = 'Accepted formats: <strong class="font-mono text-slate-700">10 digits</strong> (e.g. 0325080364) or <strong class="font-mono text-slate-700">8 digits + 1 letter</strong> (e.g. 01223456F).';
+          }
+          return { valid: false, value: '', formatLabel: '' };
+        }
+
+        if (HTU_INDEX_REGEX.test(raw)) {
+          let formatLabel = '';
+          if (TEN_DIGIT_REGEX.test(raw)) {
+            formatLabel = '10-digit Format';
+            indexFeedback.textContent = 'Valid 10-digit HTU Index Number.';
+          } else if (EIGHT_DIGIT_LETTER_REGEX.test(raw)) {
+            formatLabel = '8-digit + Letter';
+            indexFeedback.textContent = 'Valid 8-digit + Letter HTU Index Number.';
+          }
+
+          setFieldBorderState(indexInput, 'valid');
+          indexStatusIcon.innerHTML = ICONS.check;
+          indexFeedback.className = 'flex items-center gap-1.5 text-xs font-semibold text-emerald-600 min-h-[1.25rem]';
+
+          // Automatically populate email when syncing is enabled
+          if (syncEmailToggle.checked) {
+            emailInput.value = raw.toLowerCase() + HTU_DOMAIN;
+            autoCompleteBadgeText.textContent = 'Auto-completed with @htu.edu.gh';
+            autoCompleteBadge.classList.remove('hidden');
+            validateEmail(false);
+          }
+
+          return { valid: true, value: raw, formatLabel };
+        }
+
+        // Invalid index number
+        setFieldBorderState(indexInput, 'invalid');
+        indexStatusIcon.innerHTML = ICONS.error;
+        indexFeedback.className = 'flex items-center gap-1.5 text-xs font-medium text-rose-600 min-h-[1.25rem]';
+        indexFeedback.textContent = 'Invalid format. Enter 10 digits (e.g. 0325080364) or 8 digits followed by 1 letter (e.g. 01223456F).';
+        return { valid: false, value: raw, formatLabel: '' };
+      }
+
+      /**
+       * ===================================================================
+       * 5. AUTOMATIC @htu.edu.gh EMAIL COMPLETION & VALIDATION
+       * ===================================================================
+       */
+      function autoCompleteEmailSuffix() {
+        const val = emailInput.value.trim();
+        if (!val) return;
+
+        // If user typed a username prefix without "@", automatically append @htu.edu.gh
+        if (!val.includes('@')) {
+          emailInput.value = val.toLowerCase() + HTU_DOMAIN;
+          autoCompleteBadgeText.textContent = 'Auto-completed with @htu.edu.gh';
+          autoCompleteBadge.classList.remove('hidden');
+        }
+      }
+
+      /**
+       * Validates that the institutional email ends with @htu.edu.gh.
+       * @returns {{ valid: boolean, value: string }}
+       */
+      function validateEmail(showEmptyError = false) {
+        const val = emailInput.value.trim().toLowerCase();
+
+        if (!val) {
+          emailStatusIcon.innerHTML = '';
+          if (showEmptyError) {
+            setFieldBorderState(emailInput, 'invalid');
+            emailFeedback.className = 'text-xs font-medium text-rose-600 min-h-[1.25rem]';
+            emailFeedback.textContent = 'HTU institutional email is required.';
+          } else {
+            setFieldBorderState(emailInput, 'default');
+            emailFeedback.className = 'text-xs text-slate-500 min-h-[1.25rem]';
+            emailFeedback.innerHTML = 'Automatically fills from a valid Index Number, or type a username prefix and leave the field to append <strong class="font-mono text-slate-700">@htu.edu.gh</strong>.';
+          }
+          return { valid: false, value: '' };
+        }
+
+        if (HTU_EMAIL_REGEX.test(val)) {
+          setFieldBorderState(emailInput, 'valid');
+          emailStatusIcon.innerHTML = ICONS.check;
+          emailFeedback.className = 'text-xs font-semibold text-emerald-600 min-h-[1.25rem]';
+          emailFeedback.textContent = 'Valid HTU institutional email address.';
+          return { valid: true, value: val };
+        }
+
+        setFieldBorderState(emailInput, 'invalid');
+        emailStatusIcon.innerHTML = ICONS.error;
+        emailFeedback.className = 'text-xs font-medium text-rose-600 min-h-[1.25rem]';
+        if (!val.includes('@')) {
+          emailFeedback.textContent = 'Click outside the field to auto-append @htu.edu.gh, or type it manually.';
+        } else {
+          emailFeedback.textContent = 'Email must end with @htu.edu.gh (e.g. 0325080364@htu.edu.gh).';
+        }
+        return { valid: false, value: val };
+      }
+
+      /**
+       * ===================================================================
+       * 6. DEPENDENT FACULTY & PROGRAMME DROPDOWNS
+       * ===================================================================
+       */
+      function populateFaculties() {
+        facultySelect.innerHTML = '<option value="">-- Select HTU Faculty / School --</option>';
+        Object.keys(HTU_FACULTIES).forEach((key) => {
+          const option = document.createElement('option');
+          option.value = key;
+          option.textContent = HTU_FACULTIES[key].name;
+          facultySelect.appendChild(option);
+        });
+      }
+
+      function handleFacultyChange() {
+        const selectedKey = facultySelect.value;
+        programmeSelect.innerHTML = '';
+
+        if (!selectedKey || !HTU_FACULTIES[selectedKey]) {
+          programmeSelect.disabled = true;
+          programmeSelect.className = 'w-full rounded-xl border-2 border-slate-200 bg-slate-100 px-4 py-3 text-sm sm:text-base text-slate-500 disabled:cursor-not-allowed focus:outline-none focus:ring-4 focus:ring-htu-navy/10 focus:border-htu-navy transition';
+          programmeSelect.innerHTML = '<option value="">-- Select a Faculty First --</option>';
+          programmeFeedback.className = 'text-xs text-slate-500 min-h-[1.25rem]';
+          programmeFeedback.textContent = 'Disabled until a faculty or school is selected.';
+          return;
+        }
+
+        // Populate programmes for the chosen faculty
+        const programmes = HTU_FACULTIES[selectedKey].programmes;
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = `-- Select Programme (${programmes.length} available) --`;
+        programmeSelect.appendChild(placeholder);
+
+        programmes.forEach((prog) => {
+          const option = document.createElement('option');
+          option.value = prog;
+          option.textContent = prog;
+          programmeSelect.appendChild(option);
+        });
+
+        programmeSelect.disabled = false;
+        programmeSelect.className = 'w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-3 text-sm sm:text-base text-slate-900 focus:outline-none focus:ring-4 focus:ring-htu-navy/10 focus:border-htu-navy transition cursor-pointer';
+        facultyFeedback.className = 'text-xs font-medium text-emerald-600 min-h-[1.25rem]';
+        facultyFeedback.textContent = `Loaded ${programmes.length} accredited programmes.`;
+        programmeFeedback.className = 'text-xs text-slate-500 min-h-[1.25rem]';
+        programmeFeedback.textContent = 'Now select the student’s programme of study.';
+        setFieldBorderState(facultySelect, 'valid');
+      }
+
+      /**
+       * ===================================================================
+       * 7. PREVIEW TABLE RENDERING
+       * ===================================================================
+       */
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      function renderRecordsTable() {
+        recordCountBadge.textContent = String(savedRecords.length);
+
+        if (savedRecords.length === 0) {
+          clearRecordsBtn.classList.add('hidden');
+          recordsTableBody.innerHTML = `
+            <tr id="emptyStateRow">
+              <td colspan="7" class="px-6 py-10 text-center text-slate-400">
+                <svg class="w-10 h-10 mx-auto mb-2 text-slate-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <p class="font-medium text-slate-500">No validated records saved yet.</p>
+                <p class="text-xs mt-1">Use the demo buttons above or enter valid HTU details and click <strong>Validate &amp; Save Record</strong>.</p>
+              </td>
+            </tr>`;
+          return;
+        }
+
+        clearRecordsBtn.classList.remove('hidden');
+        recordsTableBody.innerHTML = savedRecords
+          .map(
+            (rec, idx) => `
+            <tr class="hover:bg-slate-50 transition">
+              <td class="px-5 py-3.5 text-slate-400 font-medium">${idx + 1}</td>
+              <td class="px-5 py-3.5 font-mono font-semibold text-htu-navy">${escapeHtml(rec.indexNumber)}</td>
+              <td class="px-5 py-3.5">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium ${
+                  rec.formatLabel === '10-digit Format'
+                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                    : 'bg-blue-50 text-blue-700 border border-blue-200'
+                }">
+                  ${escapeHtml(rec.formatLabel)}
+                </span>
+              </td>
+              <td class="px-5 py-3.5 font-mono text-xs sm:text-sm text-slate-700">${escapeHtml(rec.email)}</td>
+              <td class="px-5 py-3.5 text-xs sm:text-sm font-medium text-slate-700">${escapeHtml(rec.facultyCode)}</td>
+              <td class="px-5 py-3.5 text-xs sm:text-sm text-slate-700">${escapeHtml(rec.programme)}</td>
+              <td class="px-5 py-3.5 text-right">
+                <button type="button" data-remove-id="${rec.id}" class="remove-record-btn text-xs font-semibold text-rose-600 hover:text-rose-800 px-2 py-1 rounded-lg hover:bg-rose-50 transition cursor-pointer">
+                  Remove
+                </button>
+              </td>
+            </tr>`
+          )
+          .join('');
+      }
+
+      /**
+       * ===================================================================
+       * 8. RESET FORM HELPER
+       * ===================================================================
+       */
+      function resetForm(showToast = false) {
+        form.reset();
+        syncEmailToggle.checked = true;
+        validateIndexNumber(false);
+        validateEmail(false);
+        setFieldBorderState(facultySelect, 'default');
+        facultyFeedback.className = 'text-xs text-slate-500 min-h-[1.25rem]';
+        facultyFeedback.textContent = 'Choose a faculty to load its accredited programmes.';
+        handleFacultyChange();
+        if (showToast) {
+          showNotification('info', 'Form has been reset.');
+        }
+      }
+
+      /**
+       * ===================================================================
+       * 9. EVENT LISTENERS
+       * ===================================================================
+       */
+      // Real-time index number validation
+      indexInput.addEventListener('input', () => validateIndexNumber(false));
+
+      // Quick-fill demo buttons
+      document.querySelectorAll('.sample-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sample = btn.getAttribute('data-sample') || '';
+          indexInput.value = sample;
+          const result = validateIndexNumber(false);
+          if (!result.valid && syncEmailToggle.checked) {
+            emailInput.value = '';
+            validateEmail(false);
+          }
+          indexInput.focus();
+        });
+      });
+
+      // Manual email typing disables auto-sync with index to respect user override
+      emailInput.addEventListener('input', () => {
+        syncEmailToggle.checked = false;
+        validateEmail(false);
+      });
+
+      // Auto-append @htu.edu.gh on blur if user only entered a prefix
+      emailInput.addEventListener('blur', () => {
+        autoCompleteEmailSuffix();
+        validateEmail(false);
+      });
+
+      // Re-sync email when toggle is switched back on
+      syncEmailToggle.addEventListener('change', () => {
+        if (syncEmailToggle.checked) {
+          validateIndexNumber(false);
+        }
+      });
+
+      // Dependent faculty & programme dropdowns
+      facultySelect.addEventListener('change', handleFacultyChange);
+      programmeSelect.addEventListener('change', () => {
+        if (programmeSelect.value) {
+          setFieldBorderState(programmeSelect, 'valid');
+          programmeFeedback.className = 'text-xs font-medium text-emerald-600 min-h-[1.25rem]';
+          programmeFeedback.textContent = `Selected: ${programmeSelect.value}`;
+        } else {
+          setFieldBorderState(programmeSelect, 'default');
+          programmeFeedback.className = 'text-xs text-slate-500 min-h-[1.25rem]';
+          programmeFeedback.textContent = 'Please choose a programme.';
+        }
+      });
+
+      // Form submission
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        hideNotification();
+
+        // Ensure email prefix gets @htu.edu.gh if user clicked submit directly
+        autoCompleteEmailSuffix();
+
+        const indexCheck = validateIndexNumber(true);
+        const emailCheck = validateEmail(true);
+        const facultyKey = facultySelect.value;
+        const programmeVal = programmeSelect.value;
+
+        let facultyValid = Boolean(facultyKey && HTU_FACULTIES[facultyKey]);
+        let programmeValid = Boolean(programmeVal);
+
+        if (!facultyValid) {
+          setFieldBorderState(facultySelect, 'invalid');
+          facultyFeedback.className = 'text-xs font-medium text-rose-600 min-h-[1.25rem]';
+          facultyFeedback.textContent = 'Please select an HTU Faculty / School.';
+        }
+
+        if (!programmeValid) {
+          setFieldBorderState(programmeSelect, 'invalid');
+          programmeFeedback.className = 'text-xs font-medium text-rose-600 min-h-[1.25rem]';
+          programmeFeedback.textContent = facultyValid
+            ? 'Please select a programme of study.'
+            : 'Select a faculty first, then choose a programme.';
+        }
+
+        if (!indexCheck.valid || !emailCheck.valid || !facultyValid || !programmeValid) {
+          showNotification('error', 'Please fix the highlighted validation errors before saving.');
+          return;
+        }
+
+        // Prevent duplicate index numbers in preview table
+        const exists = savedRecords.some((r) => r.indexNumber === indexCheck.value);
+        if (exists) {
+          showNotification('error', `Index number ${indexCheck.value} is already in the validated records list.`);
+          return;
+        }
+
+        // Save record to preview table
+        savedRecords.push({
+          id: Date.now() + Math.floor(Math.random() * 1000),
+          indexNumber: indexCheck.value,
+          formatLabel: indexCheck.formatLabel,
+          email: emailCheck.value,
+          facultyCode: facultyKey,
+          facultyName: HTU_FACULTIES[facultyKey].name,
+          programme: programmeVal,
+        });
+
+        renderRecordsTable();
+        showNotification('success', `Saved validated HTU record for ${indexCheck.value} (${emailCheck.value}).`);
+        resetForm(false);
+      });
+
+      // Reset form button
+      resetBtn.addEventListener('click', () => resetForm(true));
+
+      // Dismiss notification banner
+      closeNotificationBtn.addEventListener('click', hideNotification);
+
+      // Remove individual record via event delegation
+      recordsTableBody.addEventListener('click', (e) => {
+        const btn = e.target.closest('.remove-record-btn');
+        if (!btn) return;
+        const id = Number(btn.getAttribute('data-remove-id'));
+        savedRecords = savedRecords.filter((rec) => rec.id !== id);
+        renderRecordsTable();
+      });
+
+      // Clear all records
+      clearRecordsBtn.addEventListener('click', () => {
+        savedRecords = [];
+        renderRecordsTable();
+        showNotification('info', 'All preview records cleared.');
+      });
+
+      // Initialize dropdowns on load
+      populateFaculties();
+    })();
+  </script>
+</body>
+</html>
