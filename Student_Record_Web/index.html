@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <section id="student-roster-module" class="roster-section" aria-labelledby="roster-heading">
+        <header class="roster-header">
+            <h2 id="roster-heading" class="roster-title">Student Records</h2>
+            <button type="button" id="add-student-btn" class="btn btn-primary">+ Add Student</button>
+        </header>
+
+        <!-- 1. Student Records Table -->
+        <div class="table-container" role="region" aria-label="Student records table" tabindex="0">
+            <table id="student-roster-table" class="roster-table">
+                <caption>List of registered students and academic status</caption>
+                <thead>
+                    <tr>
+                        <th scope="col" data-sort="indexNumber">Index No.</th>
+                        <th scope="col" data-sort="fullName">Full Name</th>
+                        <th scope="col" data-sort="program">Program</th>
+                        <th scope="col" data-sort="level">Level</th>
+                        <th scope="col" data-sort="email">Email</th>
+                        <th scope="col" data-sort="status">Status</th>
+                        <th scope="col" class="actions-col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="student-roster-tbody">
+                    <!-- Rows populated dynamically via JavaScript; sample structure below -->
+                    <tr data-student-id="STU-001">
+                        <td data-label="Index No.">0325080059</td>
+                        <td data-label="Full Name">
+                            <button type="button" class="link-btn view-profile-btn" data-action="view"
+                                data-student-id="STU-001">
+                                Atsra Joy
+                            </button>
+                        </td>
+                        <td data-label="Program">BTech Computer Science</td>
+                        <td data-label="Level">100</td>
+                        <td data-label="Email">joy.atsra@example.edu.gh</td>
+                        <td data-label="Status">
+                            <span class="status-badge status-active">Active</span>
+                        </td>
+                        <td data-label="Actions" class="row-actions">
+                            <button type="button" class="btn btn-sm btn-view" data-action="view"
+                                data-student-id="STU-001" aria-label="View profile for Atsra Joy">
+                                View
+                            </button>
+                            <button type="button" class="btn btn-sm btn-edit" data-action="edit"
+                                data-student-id="STU-001" aria-label="Edit record for Atsra Joy">
+                                Edit
+                            </button>
+                            <button type="button" class="btn btn-sm btn-delete" data-action="delete"
+                                data-student-id="STU-001" aria-label="Delete record for Atsra Joy">
+                                Delete
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Empty state fallback when filtered or no records exist -->
+            <div id="roster-empty-state" class="empty-state" hidden>
+                <p>No student records match your current view.</p>
+            </div>
+        </div>
+
+        <!-- 2. Add / Edit Student Modal -->
+        <dialog id="student-form-modal" class="modal student-modal" aria-labelledby="student-modal-title">
+            <div class="modal-box">
+                <header class="modal-header">
+                    <h3 id="student-modal-title" class="modal-title" data-mode="add">Add Student</h3>
+                    <button type="button" id="close-student-modal-btn" class="modal-close-btn" aria-label="Close modal">
+                        &times;
+                    </button>
+                </header>
+
+                <form id="student-record-form" class="student-form" novalidate>
+                    <input type="hidden" id="student-record-id" name="id" />
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="student-index-number">Index Number <span aria-hidden="true">*</span></label>
+                            <input type="text" id="student-index-number" name="indexNumber"
+                                placeholder="e.g. 0325080059" required autocomplete="off" />
+                            <span class="field-error" id="error-indexNumber" role="alert"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="student-full-name">Full Name <span aria-hidden="true">*</span></label>
+                            <input type="text" id="student-full-name" name="fullName" placeholder="e.g. Kwame Mensah"
+                                required autocomplete="name" />
+                            <span class="field-error" id="error-fullName" role="alert"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="student-program">Program of Study <span aria-hidden="true">*</span></label>
+                            <input type="text" id="student-program" name="program"
+                                placeholder="e.g. BTech Computer Science" required />
+                            <span class="field-error" id="error-program" role="alert"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="student-level">Level <span aria-hidden="true">*</span></label>
+                            <select id="student-level" name="level" required>
+                                <option value="">Select level</option>
+                                <option value="100">Level 100</option>
+                                <option value="200">Level 200</option>
+                                <option value="300">Level 300</option>
+                                <option value="400">Level 400</option>
+                            </select>
+                            <span class="field-error" id="error-level" role="alert"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="student-email">Email Address <span aria-hidden="true">*</span></label>
+                            <input type="email" id="student-email" name="email" placeholder="student@university.edu.gh"
+                                required autocomplete="email" />
+                            <span class="field-error" id="error-email" role="alert"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="student-phone">Phone Number</label>
+                            <input type="tel" id="student-phone" name="phone" placeholder="e.g. 0550000000"
+                                autocomplete="tel" />
+                            <span class="field-error" id="error-phone" role="alert"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="student-status">Enrollment Status <span aria-hidden="true">*</span></label>
+                            <select id="student-status" name="status" required>
+                                <option value="Active">Active</option>
+                                <option value="Deferred">Deferred</option>
+                                <option value="Graduated">Graduated</option>
+                                <option value="Suspended">Suspended</option>
+                            </select>
+                            <span class="field-error" id="error-status" role="alert"></span>
+                        </div>
+                    </div>
+
+                    <footer class="modal-footer">
+                        <button type="button" id="cancel-student-modal-btn" class="btn btn-secondary">
+                            Cancel
+                        </button>
+                        <button type="submit" id="save-student-btn" class="btn btn-primary">
+                            Save Student
+                        </button>
+                    </footer>
+                </form>
+            </div>
+        </dialog>
+
+        <!-- 3. Slide-Over Student Profile Drawer -->
+        <aside id="student-profile-drawer" class="profile-drawer" aria-labelledby="drawer-student-name"
+            aria-hidden="true">
+            <div id="profile-drawer-backdrop" class="drawer-backdrop"></div>
+
+            <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-student-name">
+                <header class="drawer-header">
+                    <div>
+                        <p class="drawer-kicker">Student Profile</p>
+                        <h3 id="drawer-student-name" class="drawer-title">Student Name</h3>
+                    </div>
+                    <button type="button" id="close-profile-drawer-btn" class="drawer-close-btn"
+                        aria-label="Close profile drawer">
+                        &times;
+                    </button>
+                </header>
+
+                <div class="drawer-body">
+                    <div class="profile-summary">
+                        <span id="drawer-student-index" class="profile-badge">Index: —</span>
+                        <span id="drawer-student-status" class="status-badge">Status</span>
+                    </div>
+
+                    <dl class="profile-details">
+                        <div class="detail-item">
+                            <dt>Program</dt>
+                            <dd id="drawer-student-program">—</dd>
+                        </div>
+                        <div class="detail-item">
+                            <dt>Level</dt>
+                            <dd id="drawer-student-level">—</dd>
+                        </div>
+                        <div class="detail-item">
+                            <dt>Email</dt>
+                            <dd id="drawer-student-email">—</dd>
+                        </div>
+                        <div class="detail-item">
+                            <dt>Phone</dt>
+                            <dd id="drawer-student-phone">—</dd>
+                        </div>
+                        <div class="detail-item">
+                            <dt>Date Added</dt>
+                            <dd id="drawer-student-created">—</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <footer class="drawer-footer">
+                    <button type="button" id="drawer-edit-btn" class="btn btn-primary" data-student-id="">
+                        Edit Record
+                    </button>
+                    <button type="button" id="drawer-delete-btn" class="btn btn-danger" data-student-id="">
+                        Delete Record
+                    </button>
+                </footer>
+            </div>
+        </aside>
+
+        <!-- 4. Confirmation Dialog -->
+        <dialog id="confirm-dialog" class="modal confirm-modal" aria-labelledby="confirm-dialog-title"
+            aria-describedby="confirm-dialog-message">
+            <div class="modal-box confirm-box">
+                <header class="modal-header">
+                    <h3 id="confirm-dialog-title" class="modal-title">Confirm Action</h3>
+                    <button type="button" id="close-confirm-dialog-btn" class="modal-close-btn"
+                        aria-label="Close confirmation dialog">
+                        &times;
+                    </button>
+                </header>
+
+                <div class="modal-body">
+                    <p id="confirm-dialog-message" class="confirm-message">
+                        Are you sure you want to proceed with this action?
+                    </p>
+                </div>
+
+                <footer class="modal-footer">
+                    <button type="button" id="cancel-confirm-btn" class="btn btn-secondary">
+                        Cancel
+                    </button>
+                    <button type="button" id="confirm-action-btn" class="btn btn-danger" data-target-id="">
+                        Confirm
+                    </button>
+                </footer>
+            </div>
+        </dialog>
+    </section>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
